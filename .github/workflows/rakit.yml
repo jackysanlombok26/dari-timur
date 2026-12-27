@@ -1,4 +1,4 @@
-name: Rakit app Mac
+name: Rakit dan rilis
 on:
   push: { branches: [main], paths: ['Sources/**', 'web/**', 'alat/**', 'VERSI', '.github/workflows/rakit.yml'] }
   workflow_dispatch:
