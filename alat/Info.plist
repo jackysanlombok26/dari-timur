@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleName</key><string>Dari Timur</string>
+<key>CFBundleDisplayName</key><string>Dari Timur</string>
+<key>CFBundleIdentifier</key><string>com.daritimur.app</string>
+<key>CFBundleExecutable</key><string>DariTimur</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleIconFile</key><string>AppIcon</string>
+<key>CFBundleShortVersionString</key><string>VERSI</string>
+<key>CFBundleVersion</key><string>RAKITAN</string>
+<key>CFBundleDevelopmentRegion</key><string>id</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
+<key>LSUIElement</key><true/>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSCalendarsFullAccessUsageDescription</key><string>Dari Timur nampilin acara kalender lu di Jadwal. Cuma dibaca, ngga ada yang diubah.</string>
+<key>NSAppleEventsUsageDescription</key><string>Dari Timur nampilin lagu yang lagi diputar di Spotify atau Apple Music.</string>
+</dict></plist>

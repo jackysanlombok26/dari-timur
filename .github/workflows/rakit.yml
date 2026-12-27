@@ -1,0 +1,33 @@
+name: Rakit app Mac
+on:
+  push: { branches: [main], paths: ['Sources/**', 'web/**', 'alat/**', 'VERSI', '.github/workflows/rakit.yml'] }
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: rakit, cancel-in-progress: true }
+jobs:
+  rakit:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rakit
+        run: mkdir -p hasil && set -o pipefail && sh alat/rakit.sh 2>&1 | tee hasil/rakit.log
+      - name: Uji
+        run: |
+          D="$PWD/hasil"; set +e
+          DT_SELFTEST="$D" "keluar/Dari Timur.app/Contents/MacOS/DariTimur" > hasil/uji.log 2>&1 & P=$!
+          sleep 20; screencapture -x hasil/layar.png; ps -axo rss,%cpu,command | grep -E 'DariTimur|WebKit.WebContent|WebKit.GPU' | grep -v grep | cut -c1-120 > hasil/proses.txt
+          ( sleep 80; kill -9 $P ) & wait $P; R=$?; cat hasil/uji.log | tail -60; exit $R
+      # Halaman download baru cuma dibuat kalau nomor di VERSI belum pernah dirilis.
+      - name: Rilis
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          V="v$(cat VERSI)"; if gh release view "$V" >/dev/null 2>&1; then echo "$V udah ada"; exit 0; fi
+          gh release create "$V" keluar/*.dmg --target "$GITHUB_SHA" --title "Dari Timur $(cat VERSI)" --notes "Klik file **Dari-Timur-$(cat VERSI).dmg** di bawah buat download. Cara pasang dan peringatan dari Mac dijelasin di [README](https://github.com/$GITHUB_REPOSITORY#cara-pasang)."
+      # Hasil ditaruh di cabang "hasil": log, gambar, dan .dmg terakhir.
+      - name: Simpan hasil
+        if: always()
+        run: |
+          cp keluar/*.dmg hasil/ 2>/dev/null || true; rm -rf hasil/data; echo "$GITHUB_SHA ${{ job.status }}" > hasil/status.txt
+          T=$(mktemp -d); cp -R hasil/. "$T"; cd "$T"; git init -q -b hasil; git config user.name rakit; git config user.email rakit@users.noreply.github.com; git add -A; git commit -qm "Hasil rakit $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" hasil

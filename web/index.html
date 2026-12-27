@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dari Timur</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<script src="native.js"></script>
+<style>
+:root{color-scheme:dark;--sea:#0b3b46;--deep:#082a33;--ink:#f6efe2;--soft:#b9d0cf;--sun:#ffd27d;--coral:#ff8a66;--line:#ffffff24}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--deep)}
+body{color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h2{font:700 24px/1.15 "Red Hat Display",system-ui,sans-serif;margin:0}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:10px;padding:0 16px;background:#ffffff1c;font-weight:600}
+button:hover{background:#ffffff30}
+button.main{background:var(--sun);color:#2b1c05}button.main:hover{background:#ffe0a3}
+button.bare{background:none;padding:0 10px;color:var(--soft);font-weight:500}button.bare:hover{color:var(--ink);background:#ffffff14}
+input,select,textarea{width:100%;min-height:44px;font-size:16px;border:1px solid #ffffff3d;border-radius:10px;background:#04191f;padding:9px 12px}
+select{-webkit-appearance:none;appearance:none;padding-right:26px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23b9d0cf' stroke-width='1.6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 9px center!important}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+a{color:inherit}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+.soft{color:var(--soft)}.small{font-size:14px}.num{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#scene{position:relative;--sky:clamp(250px,46vh,440px);background:var(--sea)}
+#scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#top{position:absolute;top:0;left:0;right:0;z-index:2}
+#top .wrap{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding-top:14px}
+body.app #top .wrap{padding-top:42px}
+#top button{background:#04191f8c}
+#now{position:relative;z-index:1;padding-top:calc(var(--sky) + 34px);padding-bottom:34px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:24px 48px;align-items:end}
+#clock{font:500 clamp(84px,13vw,152px)/.86 "Red Hat Display",system-ui,sans-serif;letter-spacing:-.04em;margin:0}
+#date{font-size:19px;font-weight:500;margin-top:14px}
+#next{font:700 26px/1.2 "Red Hat Display",system-ui,sans-serif;margin-bottom:14px}
+#pray{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));list-style:none;margin:0;padding:0;background:#04191f73;border-radius:14px;overflow:hidden}
+#pray li{padding:12px 6px;text-align:center;font-size:14px;color:var(--soft)}
+#pray b{display:block;font:700 clamp(17px,2vw,23px)/1.2 "Red Hat Display",system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+#pray .past{opacity:.62}
+#pray .on{background:var(--sun);color:#4a3208}#pray .on b{color:#2b1c05}
+#glance{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;border-top:1px solid var(--line);padding-top:16px;margin:0}
+#glance dt{font-size:14px;color:var(--soft)}#glance dd{margin:0;font-weight:600;font-size:17px;overflow-wrap:anywhere}
+#glance div{padding-right:14px}
+@media(max-width:760px){#now{grid-template-columns:minmax(0,1fr)}#glance{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}}
+</style>
+<header id="scene">
+  <svg id="sky" aria-hidden="true"></svg>
+  <div id="top"><div class="wrap">
+    <button id="play">Putar sehari</button>
+    <button id="view">Layar utama</button>
+    <button id="isleBtn">Dynamic island</button>
+    <button id="wallBtn" hidden>Jadikan wallpaper</button>
+    <button id="mini" hidden>Mode mini</button>
+    <button id="pin" hidden>Sematkan di atas</button>
+  </div></div>
+  <div id="now" class="wrap">
+    <div><h1 id="clock" class="num">00.00</h1><p id="date"></p></div>
+    <div><p id="next"></p><ul id="pray"></ul></div>
+    <dl id="glance">
+      <div><dt>Habis ini</dt><dd id="gNext">...</dd></div>
+      <div><dt>Fokus</dt><dd id="gTask">...</dd></div>
+      <div><dt>Limit Claude, sesi 5 jam</dt><dd id="gClaude">...</dd></div>
+      <div><dt>Ruang paling mepet</dt><dd id="gDrive">...</dd></div>
+    </dl>
+  </div>
+</header>
+
+<style>
+#setup{background:var(--sun);color:#2b1c05}
+#setup .wrap{display:flex;gap:14px 24px;align-items:center;flex-wrap:wrap;padding-block:16px}
+#setup p{flex:1 1 320px}#setup button{background:#2b1c05;color:#fff3da}
+#warn{background:#5b1f1a;padding:12px 0}
+</style>
+<div id="warn" role="status" hidden><p class="wrap" id="warnText"></p></div>
+<section id="setup" hidden><div class="wrap"><p id="setupText"></p><button id="setupBtn"></button></div></section>
+
+<style>
+#day{background:var(--deep);padding-block:44px}
+#day .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;min-height:44px}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);min-height:56px;padding:4px 0}
+.rows .grow{flex:1;overflow-wrap:anywhere}
+.tick{flex:none;width:44px;height:44px;min-height:44px;padding:0;background:none;display:grid;place-items:center}
+.tick i{width:24px;height:24px;border:2px solid var(--soft);border-radius:50%;display:grid;place-items:center}
+.tick[aria-pressed=true] i{background:var(--sun);border-color:var(--sun)}
+.tick[aria-pressed=true] i::after{content:"";width:6px;height:11px;border:solid #2b1c05;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.done .grow{color:var(--soft);text-decoration:line-through}
+#routine time{flex:none;width:50px;color:var(--soft);font-variant-numeric:tabular-nums}
+#routine .cur{background:#ffffff14;border-radius:12px;border-color:transparent}#routine .cur time{color:var(--sun);font-weight:600}
+#taskForm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:12px}
+#taskForm .pair{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px}
+#tasks .run{background:#ffffff14;border-radius:12px;border-color:transparent}#tasks .meta{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;font-size:14px;color:var(--soft)}
+#tasks .meta select{width:auto;min-height:32px;padding:2px 6px;font-size:14px;background:none;border-color:#ffffff2e;color:var(--ink)}#tasks .meta option{background:#04191f}
+#tasks li{padding:8px 0}#tasks .go{padding:0 14px;flex:none}#tasks .x{flex:none;width:36px;padding:0;font-size:20px}
+#tName{font-weight:600;overflow-wrap:anywhere;margin-bottom:6px}
+#timer{margin-top:36px;background:var(--sea);border-radius:18px;padding:20px}
+#tLeft{font:500 64px/1 "Red Hat Display",system-ui,sans-serif;letter-spacing:-.03em}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+#timer .btns{margin-top:14px}#timer [aria-pressed=true]{background:var(--ink);color:#08303a}
+.track{height:8px;border-radius:4px;background:#ffffff22;overflow:hidden}.track i{display:block;height:100%;background:var(--sun);border-radius:4px}
+@media(max-width:860px){#day .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main>
+<section id="day"><div class="wrap">
+  <div id="wRoutine">
+    <div class="head"><h2>Jadwal</h2><div class="dn"><button id="dPrev" aria-label="Hari sebelumnya">&lsaquo;</button><button id="dDay" title="Balik ke hari ini">Hari ini</button><button id="dNext" aria-label="Hari berikutnya">&rsaquo;</button></div><button id="rAdd" class="main">Tambah</button></div>
+    <ul id="routine" class="rows"></ul>
+    <p id="rEmpty" class="soft">Memuat jadwal...</p>
+    <div class="btns" style="gap:0"><button id="rAll" class="bare" hidden>Atur semua hari</button><button id="gBtn" class="bare">Sambungkan kalender</button></div>
+  </div>
+  <div id="right"><div id="wFocus">
+    <div class="head"><h2>Tiga fokus</h2><span id="tCount" class="soft num"></span></div>
+    <form id="taskForm"><input id="tTitle" aria-label="Fokus baru" placeholder="Yang harus beres hari ini" maxlength="140" autocomplete="off"><button class="main">Tambah</button><div class="pair"><select id="tBrand" aria-label="Untuk brand atau proyek apa"></select><select id="tMin" aria-label="Durasi"></select></div></form>
+    <ul id="tasks" class="rows"></ul>
+    <p id="tMsg" class="soft small"></p>
+    </div>
+    <div id="timer">
+      <div class="head" style="margin-bottom:8px"><h2>Timer</h2><span id="tState" class="soft small"></span></div>
+      <p id="tName">Tanpa fokus, timer bebas</p>
+      <p id="tLeft" class="num">25.00</p>
+      <div class="track" style="margin-top:14px"><i id="tBar" style="width:0"></i></div>
+      <div class="btns"><button id="tGo" class="main">Mulai</button><button id="tPlus" hidden>Tambah 10 menit</button><button id="tDone" hidden>Beres</button><button id="tReset">Ulang</button><button data-len="15">15</button><button data-len="30">30</button><button data-len="60">60 menit</button></div>
+      <button id="tTest" class="bare small" style="margin:8px 0 -8px -10px">Tes bunyi alarm</button>
+    </div>
+  </div>
+</div></section>
+
+<style>
+#cap{background:var(--sea);padding-block:44px}
+#cap .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:48px}
+.meter{padding:16px 0;border-top:1px solid var(--line)}
+.meter .l{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}
+.meter .big{flex:none;font:700 32px/1 "Red Hat Display",system-ui,sans-serif}
+.meter .s{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--soft);margin-top:4px;align-items:center;min-height:32px}
+.low .track i{background:var(--coral)}.low .big{color:var(--coral)}
+.meter button{min-height:44px;margin-block:-6px;padding:0 10px;font-size:14px}
+@media(max-width:860px){#cap .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="cap"><div class="wrap">
+  <div id="wClaude">
+    <div class="head"><h2>Sisa Claude</h2><button id="cEdit">Isi angka</button></div>
+    <div id="claude"></div>
+    <p id="cNote" class="soft small" style="margin:12px 0"></p>
+    <div class="btns"><button id="cLink" hidden>Sambungkan Claude Code</button><a class="soft small" style="align-self:center" href="https://claude.ai/settings/usage">Buka halaman usage Claude</a></div>
+  </div>
+  <div id="wDrive">
+    <div class="head"><h2>Sisa drive</h2><div class="btns"><button id="dRead" hidden>Baca ulang</button><button id="dAdd">Tambah</button></div></div>
+    <div id="drives"></div>
+    <p id="dNote" class="soft small" style="margin-top:12px"></p><button id="dHid" class="bare small" style="margin-left:-10px" hidden></button>
+  </div>
+</div></section>
+
+<style>
+#more{background:var(--deep);padding-block:44px 64px}
+#more .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px}
+#note{min-height:190px;resize:vertical;line-height:1.55;display:block}
+#doors h3{font-size:14px;font-weight:500;color:var(--soft);margin:18px 0 2px}#doors h3:first-child{margin-top:0}
+#doors a{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:44px;border-top:1px solid var(--line);text-decoration:none;font-weight:600}
+#doors a span{font-weight:400;font-size:14px;color:var(--soft);text-align:right;overflow-wrap:anywhere}#doors a:hover{color:var(--sun)}
+#music{margin-top:28px;background:var(--sea);border-radius:18px;padding:20px}
+#set{margin-top:28px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.f{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}.f label{font-size:14px;color:var(--soft);display:grid;gap:4px;align-content:start}.f .full{grid-column:1/-1}
+.sw{display:flex!important;align-items:center;gap:10px;font-size:16px!important;color:var(--ink)!important;min-height:44px}.sw input{width:22px;min-height:22px;height:22px;accent-color:var(--sun)}
+@media(max-width:860px){#more .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="more"><div class="wrap">
+  <div id="wNote">
+    <div class="head"><h2>Catatan cepat</h2><span id="nState" class="soft small" role="status"></span></div>
+    <textarea id="note" data-live aria-label="Catatan cepat" placeholder="Ide hook, nomor vendor, apa aja yang ngga boleh lewat"></textarea>
+    <div id="music" hidden>
+      <div class="head" style="margin-bottom:6px"><h2>Musik</h2></div>
+      <p id="mTitle"></p><p id="mArtist" class="soft small"></p>
+      <div class="btns" style="margin-top:12px"><button id="mOn">Hubungkan Spotify atau Apple Music</button><button data-m="previous track" hidden>Sebelumnya</button><button data-m="playpause" class="main" hidden>Putar / jeda</button><button data-m="next track" hidden>Berikutnya</button></div>
+    </div>
+    <details id="set"><summary>Pengaturan lokasi dan pengingat</summary>
+      <form id="setForm" class="f">
+        <label class="full">Nama lokasi<input id="sPlace" maxlength="60"></label>
+        <label>Lintang<input id="sLat" inputmode="decimal"></label><label>Bujur<input id="sLon" inputmode="decimal"></label>
+        <button class="main full">Simpan lokasi</button>
+      </form>
+      <label class="sw f" id="remWrap" hidden><input type="checkbox" id="rem" data-live>Notifikasi Mac saat masuk waktu sholat dan jadwal</label>
+      <p class="soft small" style="margin-top:12px">Waktu sholat dihitung di sini dengan kriteria Kemenag (Subuh 20°, Isya 18°, ihtiyat 2 menit). Bisa beda sekitar 1 menit dari jadwal resmi, jadi patokannya tetap adzan masjid.</p>
+    </details>
+  </div>
+  <nav id="doors" aria-label="Pintu cepat"></nav>
+</div></section>
+</main>
+
+
+<style>
+/* Layar utama: satu layar tanpa scroll. Pemandangan penuh, jam di langit, widget mengapung di laut, dock di bawah. */
+@media(min-width:1180px) and (min-height:640px){
+html:has(body.home),body.home{height:100%;overflow:hidden}
+.home #scene{position:fixed;inset:0;--sky:var(--hz)}.home{--hz:56vh}
+.home #now{display:flex;flex-direction:column;align-items:center;text-align:center;gap:0;padding:0;position:absolute;left:0;right:0;top:calc(var(--sky)*.35);height:calc(var(--sky)*.63);max-width:none;width:fit-content}
+.home #now>div:nth-child(2){width:540px;margin-top:auto}
+.home #clock{font-size:min(17vh,8.6vw)}.home #top .wrap{max-width:none;padding-inline:20px}.home #top button{min-height:36px;padding:0 12px;font-size:14px}.meter .big,.head button,#tState{white-space:nowrap}.full #top{opacity:.3}.full #top:hover,.full #top:focus-within{opacity:1}.home #date{margin-top:1.2vh}.home #next{font-size:20px;margin-bottom:8px}
+.home #clock,.home #date,.home #next{text-shadow:0 1px 14px #04191f8c}
+.home #pray{background:#04191fc4}.home #pray li{padding:8px 6px}.home #pray b{font-size:18px}
+.home #glance{display:none}
+.home main{position:fixed;z-index:2;left:calc(20px + var(--pl,0px));right:calc(20px + var(--pr,0px));top:calc(var(--hz) + 26px);bottom:calc(12px + var(--pb,0px));display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.3fr) minmax(0,1.05fr) minmax(0,.9fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:12px}
+.home main section,.home main .wrap,.home #right{display:contents!important}
+.home #wRoutine,.home #wFocus,.home #timer,.home #wClaude,.home #wDrive{background:#04191f94;border-radius:18px;padding:12px 16px;margin:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#ffffff40 transparent}
+.home #wNote{display:none}
+.home main h2{font-size:18px}.home .head{margin-bottom:4px!important;min-height:40px}.home .head button{min-height:36px;padding:0 12px;font-size:14px}
+.home .rows li{min-height:44px;padding:0;font-size:15px;gap:8px}.home #tasks li{padding:5px 0}.home #routine [data-e]{padding:0 6px;opacity:.7}
+.home #tLeft{font-size:clamp(44px,6.4vh,64px)}.home #timer .btns{margin-top:12px}.home #timer .btns button{min-height:40px;padding:0 12px;font-size:15px}
+.home .meter{padding:8px 0}.home .meter .big{font-size:24px}.home .meter .s{margin-top:2px;min-height:28px}
+.home #cNote,.home #dNote{font-size:13px;margin:6px 0!important}
+.home #doors{grid-column:1/-1;display:flex;justify-content:safe center;gap:4px;background:#04191f94;border-radius:16px;padding:4px 10px;justify-self:center;max-width:100%;overflow-x:auto}
+.home #doors h3,.home #doors a span{display:none}.home #doors a{border:0;padding:0 12px;font-size:14px;min-height:40px;white-space:nowrap;border-radius:10px;flex:none}.home #doors a:hover{background:#ffffff1f}
+.home #setup,.home #warn{position:fixed;z-index:4;left:20px;top:16px;max-width:min(560px,46vw);border-radius:16px}.home #setup .wrap{padding:12px 16px}.home #setup p{flex-basis:220px;font-size:15px}.home #warn{top:auto;bottom:80px}
+body.app.home #setup{top:44px}body.full #setup{top:16px!important}body.full #top .wrap{padding-top:14px!important}
+}
+@media(min-width:1180px) and (min-height:640px) and (max-height:899px){.home{--hz:49vh}}
+@media(min-width:1180px) and (max-width:1599px) and (min-height:640px){
+.home main{gap:10px;grid-template-columns:minmax(0,1.2fr) minmax(0,1.35fr) minmax(0,1fr) minmax(0,.85fr) minmax(0,.95fr)}
+.home #wRoutine,.home #wFocus,.home #timer,.home #wClaude,.home #wDrive{padding:8px 12px;font-size:14px}
+.home main h2{font-size:16px}.home .rows li{font-size:14px;gap:4px;position:relative}.home .tick{width:32px}.home .tick i{width:20px;height:20px}.home #routine time{width:42px}
+.home #routine [data-e]{position:absolute;right:0;opacity:0;background:#0b3b46}.home #routine li:hover [data-e],.home #routine [data-e]:focus-visible{opacity:1}
+.home #dRead,.home #tTest{display:none}.home #taskForm{gap:6px;margin-bottom:6px}.home #taskForm button,.home #taskForm select,.home #taskForm input{padding-inline:9px}.home #tasks .go{padding:0 10px;min-height:36px}.home #tasks .x{width:26px}
+.home .meter .s{font-size:13px}.home .meter .s button{padding:0 4px}.home .meter .big{font-size:20px}.home #doors a{padding:0 9px}
+}
+.wall #view,.wall #isleBtn,.wall #setup{display:none!important}.wall #top{opacity:0}.plash-is-browsing-mode .wall #top,.wall #top:hover{opacity:1}
+@media not all and (min-width:1180px) and (min-height:640px){#view[aria-pressed=true]{display:none}}
+</style>
+<style>
+/* Dynamic island: pil kecil di tengah atas, melebar jadi panel saat didekati. */
+#isle{--k:#09090b;position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:20;width:216px;height:28px;background:var(--k);color:#f7efe3;border-radius:0 0 14px 14px;overflow:hidden;transition:width .26s cubic-bezier(.2,.8,.2,1),height .26s cubic-bezier(.2,.8,.2,1),border-radius .26s;font-size:14px;line-height:1.35}
+#isle.open{width:min(780px,100vw);height:292px;border-radius:0 0 28px 28px}
+#ip{position:absolute;inset:0;width:100%;height:28px;min-height:28px!important;border-radius:0!important;background:none;display:flex;align-items:center;gap:7px;padding:0 12px;font-size:13px!important;transition:opacity .15s}
+#ipL{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ipR{font-weight:600;color:var(--sun);font-variant-numeric:tabular-nums;white-space:nowrap}
+#ipD{flex:none;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 50% 50%,var(--c,#ffd27d) 0 5px,transparent 5.5px),conic-gradient(var(--c,#ffd27d) var(--p,0%),#ffffff26 0);-webkit-mask:radial-gradient(circle,#000 0 5.5px,transparent 6px 7px,#000 7.5px);mask:radial-gradient(circle,#000 0 5.5px,transparent 6px 7px,#000 7.5px)}
+#isle.warn #ipR{color:var(--coral)}#isle.open #ip{opacity:0;pointer-events:none}
+#ix{position:absolute;inset:0;padding:10px 16px 12px;display:grid;grid-template-rows:24px minmax(0,1fr) 40px;gap:8px;opacity:0;visibility:hidden;transition:opacity .18s .08s}
+#isle.open #ix{opacity:1;visibility:visible}
+#ih{display:flex;gap:10px;align-items:center}#ih span{color:#b9ab9b}#iQ{margin-left:auto}
+#isle .v{display:none;gap:8px;min-height:0}#isle .v.on{display:grid}
+#isle .c{background:#1a1815;border-radius:16px;padding:10px 12px;overflow:hidden;min-height:0}
+#isle button,#isle select,#isle input,#isle a.k{min-height:34px;font-size:14px;border-radius:9px}#isle .c button{padding:0 11px}
+#iv0{grid-template:minmax(0,1fr) 44px/minmax(0,1.45fr) minmax(0,1.15fr) minmax(0,1.1fr) minmax(0,.95fr)}
+#iSun{position:relative;padding:0!important}#iSun svg{position:absolute;inset:0;width:100%;height:100%}#iSun p{position:absolute;left:12px;right:12px;text-shadow:0 1px 8px #0009}#iSay{top:9px;font-weight:600;font-size:16px}#iNext{bottom:8px;font-weight:600}
+#iNote{width:100%;height:100%;min-height:0;border:0;background:#1a1815;border-radius:16px;padding:10px 12px;font-size:14px;line-height:1.45;resize:none}
+#iT{display:grid;align-content:space-between}#iName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#cbbdac}#iLeft{font:500 34px/1 "Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em}#iT .btns{gap:6px}
+#iApps{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr);gap:4px;padding:6px!important}#isle #iApps a{min-height:26px}#iApps a{display:flex;align-items:center;padding:0 10px;border-radius:10px;text-decoration:none;font-weight:600;background:#ffffff0f;white-space:nowrap;overflow:hidden}#iApps a:hover{background:#ffffff24}#iApps a span{display:none}#iAdd{background:#ffffff17}
+#iM{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:4px 8px 4px 14px!important}#iM p{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#iM button{background:none}#iM button:hover{background:#ffffff1f}
+#iv1{grid-template-columns:minmax(0,1.5fr) repeat(6,minmax(0,1fr))}#iv1 .c{display:grid;align-content:center;justify-items:center;gap:4px;color:#cbbdac}#iv1 .c b{font:700 19px/1.1 "Red Hat Display",system-ui,sans-serif;color:#f7efe3;font-variant-numeric:tabular-nums}#iv1 .c.on{background:var(--sun);color:#5a3e0e}#iv1 .c.on b{color:#2b1c05}#iv1 .c.past{opacity:.75}
+#iBig{justify-items:start!important;align-content:space-between!important;padding:14px!important;background:linear-gradient(160deg,var(--g0,#33427a),var(--g1,#c8674a))!important;color:#fff!important}#iBig b{font-size:30px!important;color:#fff!important}
+#iv2{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}#iv2 .c{overflow:auto;scrollbar-width:thin;scrollbar-color:#ffffff33 transparent}#iv2 ul{list-style:none;margin:0;padding:0}#iv2 li{display:flex;align-items:center;gap:8px;min-height:38px}#iv2 li span{flex:1;overflow-wrap:anywhere}#iv2 li small{color:#b9ab9b;font-size:13px}#iv2 .tick{width:30px;height:34px;min-height:34px;padding:0}#iv2 .tick i{width:20px;height:20px}
+#iForm{display:grid;grid-template-columns:minmax(0,1fr) 128px 92px auto;gap:6px;margin-bottom:4px}#iForm input,#iForm select{padding:4px 8px;background:#0c0b0a}
+#iv3{grid-template-columns:repeat(2,minmax(0,1fr))}#iv4{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+#isle .q{display:grid;align-content:center;gap:8px}#isle .q>div{display:flex;justify-content:space-between;gap:10px;color:#b9ab9b;font-variant-numeric:tabular-nums}#isle .q>div b{color:#f7efe3;white-space:nowrap}#isle .q>div span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#isle .q .big{font:700 26px/1 "Red Hat Display",system-ui,sans-serif}#isle .q.low .track i{background:var(--coral)}#iv4 .q{gap:5px}
+#iFoot{grid-column:1/-1;display:flex;gap:12px;align-items:center;justify-content:space-between;color:#b9ab9b;font-size:13px}
+#it{display:flex;gap:4px;align-items:center;overflow-x:auto;scrollbar-width:none}#it button{background:none;color:#cbbdac;padding:0 13px;flex:none}#it button:hover{background:#ffffff1a}#it button[aria-selected=true]{background:var(--sun);color:#2b1c05}#it i{flex:1}#it [aria-pressed=true]{background:#ffffff2e;color:#fff}
+/* App Mac dalam mode island: jendela tembus pandang, yang lain disembunyikan. */
+/* color-scheme gelap di akar halaman bikin kanvas jendela jadi buram, jadi dipindah ke elemennya. */
+html.glass{color-scheme:normal;background:transparent!important;overflow:hidden}html.glass body{background:transparent!important;overflow:hidden}html.glass :is(#isle,dialog){color-scheme:dark}html.glass body:not(.isle)>*{visibility:hidden}
+body.isle #scene{visibility:hidden;position:fixed;inset:0;overflow:hidden}body.isle main,body.isle #setup,body.isle #warn{display:none!important}
+body.isle dialog::backdrop{background:none}body.isle dialog{padding:16px;max-height:280px}body.isle #dlgT h2{font-size:26px;margin-bottom:6px}body.isle #dlgT .btns{margin-top:12px;gap:6px}body.isle #dlgT button{padding:0 11px;font-size:15px}body.isle #dlgT{width:520px}
+body.demo #top{top:28px}
+@media(max-width:700px){#isle.open{height:min(620px,92vh)}#isle .v.on{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:none;grid-auto-rows:minmax(96px,auto);overflow:auto}#iBig,#iv2 .c{grid-column:1/-1}#iForm{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#iDate{display:none}#iNote{min-height:96px}}
+</style>
+<div id="isle" hidden>
+  <button id="ip" aria-expanded="false" aria-controls="ix"><i id="ipD"></i><span id="ipL"></span><b id="ipR"></b></button>
+  <div id="ix">
+    <div id="ih"><b id="iClock" class="num"></b><span id="iDate"></span><b id="iQ" class="num"></b></div>
+    <div>
+      <div class="v" id="iv0" style="height:100%"><div class="c" id="iSun"><svg id="iSky" viewBox="0 0 240 130" preserveAspectRatio="none" aria-hidden="true"></svg><p id="iSay"></p><p id="iNext"></p></div>
+        <textarea id="iNote" data-live aria-label="Catatan cepat di island" placeholder="Tulis catatan"></textarea>
+        <div class="c" id="iT"><span id="iName"></span><span id="iLeft" class="num"></span><div class="btns"><button id="iGo" class="main"></button><button id="iEnd"></button></div></div>
+        <div class="c" id="iApps"></div>
+        <div class="c" id="iM"><p id="iSong"></p><button id="iOn">Hubungkan musik</button><button data-m="previous track" class="im">Sebelumnya</button><button data-m="playpause" class="im" id="iPlay">Jeda</button><button data-m="next track" class="im">Berikutnya</button></div></div>
+      <div class="v" id="iv1" style="height:100%"></div>
+      <div class="v" id="iv2" style="height:100%"><div class="c"><form id="iForm"><input id="iTitle" aria-label="Fokus baru" placeholder="Fokus baru" maxlength="140" autocomplete="off"><select id="iBrand" aria-label="Brand"></select><select id="iMin" aria-label="Durasi"></select><button class="main">Tambah</button></form><ul id="iTasks"></ul></div><div class="c"><ul id="iRout"></ul><button type="button" id="iAdd">Tambah jadwal</button></div></div>
+      <div class="v" id="iv3" style="height:100%"></div>
+      <div class="v" id="iv4" style="height:100%"></div>
+    </div>
+    <div id="it" role="tablist"></div>
+  </div>
+</div>
+
+<style>
+dialog{border:0;border-radius:18px;background:#0d3a45;color:var(--ink);width:min(480px,calc(100vw - 32px));padding:22px;max-height:88vh;overflow:auto}
+dialog::backdrop{background:#020d11b8}dialog h2{margin-bottom:14px}dialog .btns{margin-top:18px;justify-content:flex-end}dialog .btns .bare{margin-right:auto}
+#rDays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;border:0;padding:0;margin:0}
+#rDays label{display:grid;justify-items:center;gap:4px;font-size:13px}#rDays input{width:22px;min-height:22px;height:22px;accent-color:var(--sun)}
+.err{color:#ffc0ad;font-size:14px;min-height:21px;margin-top:8px}
+#dlgC code{display:block;background:#04191f;border-radius:8px;padding:10px;font-size:13px;overflow-wrap:anywhere;margin:8px 0}
+</style>
+<style>.dn{display:flex;align-items:center;margin-inline:auto 0}.dn button{background:none;padding:0 8px;min-width:32px}.dn button:hover{background:#ffffff1c}#dDay{font-weight:500;white-space:nowrap}#dDay:disabled{opacity:1}.once{display:inline-block;margin-left:6px;padding:0 7px;border-radius:7px;background:#9fd0ff2e;color:#cfe6ff;font-size:12.5px;white-space:nowrap}
+.pick{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px;border:0;margin:0;padding:0}.pick label{display:flex!important;align-items:center;gap:9px;min-height:44px;padding:0 12px;border-radius:10px;background:#ffffff12;color:var(--ink)!important;font-size:16px!important}.pick input{width:20px;min-height:20px;height:20px;accent-color:var(--sun)}[hidden]{display:none!important}
+#lRows{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px}#lRows li{display:flex;gap:6px}#lRows input{flex:1}#lRows input:nth-child(2){flex:1.7}#lRows button{flex:none;width:44px;padding:0}#dlgL{width:min(620px,calc(100vw - 32px))}#lTabs{justify-content:flex-start!important;margin:0 0 10px!important}#lTabs [aria-pressed=true]{background:var(--ink);color:#08303a}.home #lEdit{min-height:40px;padding:0 12px;font-size:14px;flex:none;white-space:nowrap}#wRoutine #rAdd{flex:none}
+@media(max-width:600px){#lRows{gap:12px}#lRows li{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px}#lRows input:nth-child(2){grid-column:1/-1;order:3}}
+body.isle #dlgR{width:740px;padding:12px 16px}body.isle #dlgR h2{display:none}body.isle #dlgR .f{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px 10px}body.isle #dlgR .full{grid-column:1/-1}body.isle #dlgR .pick{grid-column:span 2;align-self:end}body.isle #dlgR .f>#rDateL,body.isle #dlgR .f>#rDays,body.isle #dlgR .f>label:last-child{grid-column:span 2}body.isle #dlgR :is(input:not([type=radio]):not([type=checkbox]),select,.pick label,.btns button){min-height:36px;font-size:15px!important}body.isle #dlgR .err{min-height:0;margin:4px 0 0}body.isle #dlgR .btns{margin-top:6px}</style>
+<dialog id="dlgR"><form class="fm"><h2 id="rHead">Jadwal</h2><div class="f">
+  <label class="full">Kegiatan<input id="rTitle" maxlength="140" placeholder="Misal: meeting vendor kapal" autocomplete="off"></label>
+  <fieldset class="pick"><label><input type="radio" name="rk" id="rOnce" value="once" checked>Sekali</label><label><input type="radio" name="rk" id="rWeek" value="week">Rutin</label></fieldset>
+  <label class="full" id="rDateL">Tanggal<input id="rDate" type="date"></label><fieldset id="rDays" class="full"></fieldset>
+  <label>Mulai<input id="rTime" type="time"></label><label id="rEndL">Selesai (opsional)<input id="rEnd" type="time"></label>
+  <label class="full">Ingatkan<select id="rRem"><option value="0">Pas waktunya</option><option value="5">5 menit sebelumnya</option><option value="10">10 menit sebelumnya</option><option value="30">30 menit sebelumnya</option><option value="60">1 jam sebelumnya</option></select></label></div><p class="err"></p>
+  <div class="btns"><button type="button" class="bare" id="rDel">Hapus</button><button type="button" data-x>Batal</button><button class="main">Simpan</button></div></form></dialog>
+<dialog id="dlgL"><form class="fm"><h2>Atur tombol dan label</h2><div class="btns" id="lTabs"><button type="button" data-lt="doors">Deretan bawah</button><button type="button" data-lt="apps">Island</button><button type="button" data-lt="brands">Label brand</button></div><p id="lHint" class="soft small"></p>
+  <ul id="lRows"></ul><button type="button" id="lAdd">Tambah baris</button><p class="err"></p><div class="btns"><button type="button" data-x>Batal</button><button class="main">Simpan</button></div></form></dialog>
+<dialog id="dlgA"><h2>Semua jadwal</h2><ul id="allR" class="rows"></ul><div class="btns"><button type="button" data-x>Tutup</button></div></dialog>
+<dialog id="dlgU"><form class="fm"><h2>Angka dari halaman usage</h2><div class="f">
+  <label>Sesi, terpakai (%)<input id="u5" inputmode="decimal"></label><label>Sesi reset<input id="u5r" type="datetime-local"></label>
+  <label>Mingguan, terpakai (%)<input id="u7" inputmode="decimal"></label><label>Mingguan reset<input id="u7r" type="datetime-local"></label>
+  <label class="full">Sisa kredit tambahan (opsional)<input id="uc" placeholder="misal $12,40" maxlength="30"></label></div><p class="err"></p>
+  <div class="btns"><button type="button" data-x>Batal</button><button class="main">Simpan</button></div></form></dialog>
+<style>.tag{display:inline-block;margin-left:7px;padding:1px 8px;border-radius:7px;background:#ffffff24;color:#e9f3f1;font-size:12.5px;font-weight:500;white-space:nowrap;vertical-align:1px}.act{display:flex;flex:none}.act [data-hide]{width:36px;padding:0;font-size:18px}.gl{flex:none;padding:10px}
+#dAuto{grid-column:1/-1;border-top:1px solid var(--line)}#dAuto ol{margin:0 0 10px;padding-left:20px;display:grid;gap:7px;font-size:15px}#gsCode{margin:8px 0;padding:10px;border-radius:9px;background:#04191f;font:12.5px/1.5 ui-monospace,Menlo,monospace;max-height:120px;white-space:pre;overflow:auto}#dlgD{width:min(560px,calc(100vw - 32px))}</style>
+<dialog id="dlgD"><form class="fm"><h2 id="dHead">Drive</h2><div class="f">
+  <label class="full">Nama<input id="dName" maxlength="60"></label><label class="full" id="dKindL">Jenis<select id="dKind"><option value="g">Google Drive</option><option value="x">Cloud lain</option></select></label>
+  <label id="dTotalL">Kapasitas (TB)<input id="dTotal" inputmode="decimal"></label><label id="dUsedL">Terpakai (TB)<input id="dUsed" inputmode="decimal"></label>
+  <details id="dAuto"><summary>Baca otomatis dari Google</summary><ol>
+    <li>Pakai akun Google yang drive-nya mau dibaca, buka <a href="https://script.new">script.new</a>.</li>
+    <li>Hapus isinya, tempel kode ini, lalu simpan.<pre id="gsCode"></pre><button type="button" id="gsCopy">Salin kode</button></li>
+    <li>Klik Deploy, New deployment, pilih jenis Web app. Execute as: <b>Me</b>. Who has access: <b>Anyone</b>. Klik Deploy.</li>
+    <li>Klik Authorize access dan izinkan. Kalau Google bilang belum diverifikasi, itu karena skripnya baru lu bikin sendiri: klik Advanced, lalu lanjut.</li>
+    <li>Salin alamat Web app, tempel di bawah.</li></ol>
+    <label>Alamat Web app<input id="dUrl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></label>
+    <p class="soft small" style="margin-top:8px">Yang keluar dari alamat itu cuma dua angka: kapasitas dan terpakai. Jangan dibagiin.</p></details></div>
+  <p id="dTip" class="soft small" style="margin-top:10px">Angka manualnya ada di <a href="https://one.google.com/storage">one.google.com/storage</a>.</p><p class="err"></p>
+  <div class="btns"><button type="button" class="bare" id="dDel">Hapus</button><button type="button" data-x>Batal</button><button class="main" id="dSave">Simpan</button></div></form></dialog>
+<dialog id="dlgV"><h2>Drive yang disembunyikan</h2><ul id="vRows" class="rows"></ul><div class="btns"><button type="button" data-x>Tutup</button></div></dialog>
+<dialog id="dlgG"><h2>Kalender</h2><p id="gSay"></p><p class="soft small" style="margin-top:10px">Google Calendar ikut kebaca kalau akun Google lu udah ditambahin di System Settings, bagian Internet Accounts, dengan Calendars dinyalain.</p><p id="gErr" class="err" role="status"></p><div class="btns"><button type="button" class="bare" id="gOff" hidden>Putuskan</button><button type="button" data-x>Tutup</button><button type="button" id="gGo" class="main">Sambungkan</button></div></dialog>
+<style>#dlgT{background:var(--sun);color:#2b1c05;text-align:center;padding:30px 22px}#dlgT h2{font-size:34px}#dlgT p{font-size:18px}#dlgT .btns{justify-content:center}#dlgT button{background:#2b1c051f}#dlgT button.main{background:#2b1c05;color:#fff3da}</style>
+<dialog id="dlgT" aria-labelledby="aHead"><h2 id="aHead">Waktu habis</h2><p id="aText"></p><div class="btns"><button type="button" id="aDone" class="main">Beres</button><button type="button" id="aMore">Tambah 10 menit</button><button type="button" id="aRest">Istirahat 5 menit</button><button type="button" id="aOff">Tutup</button></div></dialog>
+<style>#dlgW ol{margin:0;padding:0;list-style:none}#dlgW li{border-top:1px solid var(--line);padding:14px 0}#dlgW li b{display:block}#dlgW li .btns{margin-top:10px;justify-content:flex-start}#dlgW a.go{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--sun);color:#2b1c05;font-weight:600;text-decoration:none}button:disabled{opacity:.5;cursor:default}</style>
+<dialog id="dlgW"><h2>Jadikan wallpaper</h2><ol>
+  <li><b>Pasang versi wallpaper</b><span id="wS1" class="soft small"></span><div class="btns"><button type="button" id="wGo" class="main">Pasang</button><button type="button" id="wSee" hidden>Lihat di browser</button><button type="button" id="wOff" class="bare" style="margin:0" hidden>Copot</button></div></li>
+  <li><b>Siapkan Plash</b><span id="wS2" class="soft small"></span><div class="btns"><a id="wPlash" class="go" href="https://apps.apple.com/app/plash/id1494023538" hidden>Ambil Plash</a></div></li>
+  <li><b>Tempel ke desktop</b><span id="wS3" class="soft small"></span><div class="btns"><button type="button" id="wAdd" class="main" disabled>Masukkan ke Plash</button><button type="button" id="wBrowse" disabled>Nyalain mode klik</button></div></li></ol>
+  <p id="wErr" class="err" role="status"></p><div class="btns"><button type="button" data-x>Tutup</button></div></dialog>
+<dialog id="dlgC"><h2>Sambungkan Claude Code</h2>
+  <p>Claude Code bisa ngasih angka limit ke status line-nya. App ini akan nambah dua hal di Mac lu:</p>
+  <code>~/.claude/dari-timur-status.sh (skrip kecil, nyimpen angka limit ke file lokal)</code>
+  <code>~/.claude/settings.json: tambah "statusLine" (cadangan dibuat dulu)</code>
+  <p class="soft small">Ngga ada token atau password yang dibaca. Angkanya nyegerin diri tiap Claude Code dipakai di terminal.</p>
+  <p class="err"></p><div class="btns"><button type="button" data-x>Batal</button><button id="cGo" class="main">Tambahkan</button></div></dialog>
+
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
