@@ -1,0 +1,11 @@
+keluar/Dari Timur.app/Contents/Info.plist: OK
+keluar/Dari Timur.app: replacing existing signature
+created: /Users/runner/work/dari-timur/dari-timur/keluar/Dari-Timur-0.1.0.dmg
+total 1872
+drwxr-xr-x   6 runner  staff     192 Dec 27 13:35 .
+drwxr-xr-x  14 runner  staff     448 Dec 27 13:35 ..
+drwxr-xr-x   3 runner  staff      96 Dec 27 13:35 Dari Timur.app
+-rw-r--r--@  1 runner  staff  955451 Dec 27 13:35 Dari-Timur-0.1.0.dmg
+drwxr-xr-x   5 runner  staff     160 Dec 27 13:35 dmg
+drwxr-xr-x   5 runner  staff     160 Dec 27 13:35 tmp
+Architectures in the fat file: keluar/Dari Timur.app/Contents/MacOS/DariTimur are: x86_64 arm64 
